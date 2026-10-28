@@ -82,6 +82,17 @@ services:
       - /sys:/host/sys:ro
       - /:/rootfs:ro,rslave
   
+  mysqld-exporter:
+    <<: *common
+    image: prom/mysqld-exporter:v0.16.0
+    mem_limit: 64m
+    cpus: 0.2
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=exporter
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${MYSQL_EXPORTER_PASSWORD:?MYSQL_EXPORTER_PASSWORD 필요}
+  
   grafana:
     <<: *common
     image: grafana/grafana:11.4.0
