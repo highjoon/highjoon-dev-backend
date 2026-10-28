@@ -18,6 +18,10 @@ server:
   forward-headers-strategy: native
   # graceful shutdown: 종료 신호를 받아도 처리 중인 요청을 끝내고 내려감
   shutdown: graceful
+  tomcat:
+    # tomcat_threads_* 메트릭 노출에 필요
+    mbeanregistry:
+      enabled: true
 
 app:
   cors:
