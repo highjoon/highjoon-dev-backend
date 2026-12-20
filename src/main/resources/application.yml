@@ -19,7 +19,7 @@ server:
   # graceful shutdown: 종료 신호를 받아도 처리 중인 요청을 끝내고 내려감
   shutdown: graceful
 
-app:
+highjoon-dev:
   cors:
     allowed-origins: https://www.highjoon-dev.com,https://highjoon-dev.com,http://localhost:3000
   write-api:

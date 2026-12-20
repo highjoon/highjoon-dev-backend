@@ -21,14 +21,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * 인증 기능 구현 전까지 쓰기 요청을 막는 임시 필터
- * - app.write-api.enabled=true를 주면 빈이 안 만들어져서 통과
+ * - highjoon-dev.write-api.enabled=true를 주면 빈이 안 만들어져서 통과
  * - 키가 없으면 막는 쪽이 기본 값
  */
 @Slf4j
 @Component
 @Order(2) // 차단된 요청도 로그에 남도록 RequestLoggingFilter 다음에 실행
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "app.write-api.enabled", havingValue = "false", matchIfMissing = true)
+@ConditionalOnProperty(name = "highjoon-dev.write-api.enabled", havingValue = "false", matchIfMissing = true)
 public class WriteApiBlockFilter extends OncePerRequestFilter {
     private static final Set<String> BLOCKED_METHODS = Set.of("POST", "PUT", "PATCH", "DELETE");
     private static final String API_PREFIX = "/api/";

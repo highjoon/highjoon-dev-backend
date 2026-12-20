@@ -49,7 +49,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 // 컨트롤러 동작만 검증하도록 쓰기 차단 필터를 끔
-@WebMvcTest(value = PostController.class, properties = "app.write-api.enabled=true")
+@WebMvcTest(value = PostController.class, properties = "highjoon-dev.write-api.enabled=true")
 public class PostControllerTest {
     @Autowired
     MockMvc mockMvc;
