@@ -43,7 +43,7 @@ dependencies {
 spotless {
     java {
         target("src/**/*.java")
-        palantirJavaFormat("2.96.0")
+        palantirJavaFormat("2.103.0")
         removeUnusedImports()
         formatAnnotations()
     }
