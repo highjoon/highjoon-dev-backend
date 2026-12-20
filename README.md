@@ -37,7 +37,7 @@ spring:
 main push → GitHub Actions(arm64 빌드) → GHCR → Oracle A1 blue/green 전환
 ```
 
-- 앱 위치: Oracle A1 `/opt/highjoon-dev`, blue `8081`, green `8082`
+- 앱 위치: Oracle A1 `/opt/highjoon-dev`, blue `8081`, green `8083`
 - blue/green은 nginx `/etc/nginx/conf.d/backend-upstream.conf`에서 관리
 - `deploy/nginx/`는 certbot이 관리하는 파일의 참고용 스냅샷. 배포 대상 아님
 

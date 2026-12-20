@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # 활성 색 전환. 인자로 받은 포트로 nginx upstream을 바꾸고 reload
-# 사용법: switch.sh 8082
+# 사용법: switch.sh 8083
 set -euo pipefail
 
 UPSTREAM_FILE=/etc/nginx/conf.d/backend-upstream.conf
 TARGET_PORT="${1:?포트 필요}"
 
 case "$TARGET_PORT" in
-    8081 | 8082) ;;
+    8081 | 8083) ;;
     *)
         echo "허용되지 않은 포트: ${TARGET_PORT}" >&2
         exit 1
@@ -19,7 +19,7 @@ sudo cp "$UPSTREAM_FILE" "${UPSTREAM_FILE}.prev"
 
 sudo tee "$UPSTREAM_FILE" >/dev/null <<EOF
 # 배포 스크립트가 자동 생성. 직접 수정 금지
-# blue=8081, green=8082
+# blue=8081, green=8083
 upstream backend {
     server 127.0.0.1:${TARGET_PORT} max_fails=0;
 }

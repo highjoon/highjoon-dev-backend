@@ -102,8 +102,8 @@ jobs:
             ACTIVE_PORT=$(sed -n 's|.*127\.0\.0\.1:\([0-9]\{4\}\).*|\1|p' \
                           /etc/nginx/conf.d/backend-upstream.conf)
             case "$ACTIVE_PORT" in
-              8081) ACTIVE=blue;  TARGET=green; TARGET_PORT=8082 ;;
-              8082) ACTIVE=green; TARGET=blue;  TARGET_PORT=8081 ;;
+              8081) ACTIVE=blue;  TARGET=green; TARGET_PORT=8083 ;;
+              8083) ACTIVE=green; TARGET=blue;  TARGET_PORT=8081 ;;
               *) echo "활성 포트를 읽지 못함: '${ACTIVE_PORT}'" >&2; exit 1 ;;
             esac
             echo "활성=${ACTIVE}(${ACTIVE_PORT}) 대상=${TARGET}(${TARGET_PORT})"
@@ -220,7 +220,7 @@ jobs:
           OLD: ${{ steps.standby.outputs.active }}
           TARGET: ${{ steps.standby.outputs.target }}
         run: |
-          if [ "$OLD" = blue ]; then OLD_PORT=8081; else OLD_PORT=8082; fi
+          if [ "$OLD" = blue ]; then OLD_PORT=8081; else OLD_PORT=8083; fi
           ssh "$VM_USER@$VM_HOST" "/opt/highjoon-dev/switch.sh $OLD_PORT"
 
           ssh "$VM_USER@$VM_HOST" env TARGET="$TARGET" bash -s <<'EOF'

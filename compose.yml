@@ -38,7 +38,7 @@ services:
     profiles: [ "green" ]
     image: ghcr.io/highjoon/highjoon-dev-backend:${GREEN_TAG:-latest}
     ports:
-      - "127.0.0.1:8082:8080"
+      - "127.0.0.1:8083:8080"
 
   fluent-bit:
     image: fluent/fluent-bit:3.2
