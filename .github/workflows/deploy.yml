@@ -127,7 +127,8 @@ jobs:
           exit 1
 
       - name: Rollback
-        if: failure() && steps.switch.outcome != 'skipped'
+        id: rollback
+        if: (failure() || cancelled()) && steps.switch.outcome != 'skipped'
         env:
           PREVIOUS: ${{ steps.current.outputs.revision }}
         run: gcloud run services update-traffic "$SERVICE" --to-revisions "$PREVIOUS=100"
@@ -135,7 +136,7 @@ jobs:
       - name: Remove temporary tags
         if: always() && steps.current.outcome == 'success'
         env:
-          EXPECTED: ${{ steps.public.outcome == 'success' && steps.candidate.outputs.revision || steps.current.outputs.revision }}
+          EXPECTED: ${{ steps.public.outcome == 'success' && steps.rollback.outcome == 'skipped' && steps.candidate.outputs.revision || steps.current.outputs.revision }}
         run: |
           remaining() {
             jq -r '[.spec.traffic[], .status.traffic[] | .tag | select(. == "candidate" or . == "previous")] | unique | join(",")' <<< "$1"
