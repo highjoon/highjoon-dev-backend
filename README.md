@@ -42,10 +42,11 @@ main push → GitHub Actions(amd64 빌드) → GHCR → Cloud Run 트래픽 없�
 
 ### 롤백
 
-직전 리비전에 `previous` 태그가 지정됨
+리비전 이름을 조회해 지정. `candidate`, `previous` 태그는 배포 중에만 존재함
 
 ```bash
-gcloud run services update-traffic highjoon-dev-backend --project highjoon-dev --region us-west1 --to-tags previous=100
+gcloud run revisions list --service highjoon-dev-backend --project highjoon-dev --region us-west1
+gcloud run services update-traffic highjoon-dev-backend --project highjoon-dev --region us-west1 --to-revisions <리비전 이름>=100
 ```
 
 ## 운영

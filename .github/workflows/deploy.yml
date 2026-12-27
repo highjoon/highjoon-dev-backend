@@ -9,19 +9,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
-      id-token: write
 
     env:
       IMAGE_NAME: ghcr.io/highjoon/highjoon-dev-backend
-      SERVICE: highjoon-dev-backend
-      CLOUDSDK_CORE_PROJECT: highjoon-dev
-      CLOUDSDK_RUN_REGION: us-west1
+
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
 
     steps:
       - uses: actions/checkout@v7
@@ -42,6 +41,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: docker/build-push-action@v7
+        id: push
         with:
           context: .
           platforms: linux/amd64
@@ -50,6 +50,25 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.IMAGE_NAME }}:latest
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      IMAGE: ghcr.io/highjoon/highjoon-dev-backend@${{ needs.build.outputs.digest }}
+      SERVICE: highjoon-dev-backend
+      CLOUDSDK_CORE_PROJECT: highjoon-dev
+      CLOUDSDK_RUN_REGION: us-west1
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: google-github-actions/auth@v3
         with:
@@ -69,7 +88,7 @@ jobs:
       - name: Deploy candidate
         env:
           DB_HOST: ${{ secrets.DB_HOST }}
-        run: deploy/cloudrun/deploy.sh "$IMAGE_NAME:$GITHUB_SHA" --no-traffic --tag candidate
+        run: deploy/cloudrun/deploy.sh "$IMAGE" --no-traffic --tag candidate
 
       - name: Verify candidate
         id: candidate
@@ -96,6 +115,7 @@ jobs:
           gcloud run services update-traffic "$SERVICE" --to-revisions "$REVISION=100"
 
       - name: Verify public
+        id: public
         run: |
           url=$(gcloud run services describe "$SERVICE" --format='value(status.url)')
           for _ in $(seq 1 18); do
@@ -106,12 +126,35 @@ jobs:
           done
           exit 1
 
-      - name: Discard candidate
-        if: failure() && steps.switch.outcome == 'skipped'
-        run: gcloud run services update-traffic "$SERVICE" --remove-tags candidate || true
-
       - name: Rollback
         if: failure() && steps.switch.outcome != 'skipped'
         env:
           PREVIOUS: ${{ steps.current.outputs.revision }}
         run: gcloud run services update-traffic "$SERVICE" --to-revisions "$PREVIOUS=100"
+
+      - name: Remove temporary tags
+        if: always() && steps.current.outcome == 'success'
+        env:
+          EXPECTED: ${{ steps.public.outcome == 'success' && steps.candidate.outputs.revision || steps.current.outputs.revision }}
+        run: |
+          remaining() {
+            jq -r '[.spec.traffic[], .status.traffic[] | .tag | select(. == "candidate" or . == "previous")] | unique | join(",")' <<< "$1"
+          }
+          for _ in $(seq 1 18); do
+            state=$(gcloud run services describe "$SERVICE" --format=json)
+            tags=$(remaining "$state")
+            if [ -z "$tags" ]; then
+              break
+            fi
+            gcloud run services update-traffic "$SERVICE" --remove-tags "$tags" \
+              || echo "::warning::Removing tags $tags exited with an error"
+            sleep 5
+          done
+          state=$(gcloud run services describe "$SERVICE" --format=json)
+          tags=$(remaining "$state")
+          serving=$(jq -r '.status.traffic[] | select(.percent == 100) | .revisionName' <<< "$state")
+          echo "serving=$serving expected=$EXPECTED tags=${tags:-none}"
+          if [ -n "$tags" ] || [ "$serving" != "$EXPECTED" ]; then
+            echo "::error::Unexpected final state: serving=$serving expected=$EXPECTED tags=${tags:-none}"
+            exit 1
+          fi
