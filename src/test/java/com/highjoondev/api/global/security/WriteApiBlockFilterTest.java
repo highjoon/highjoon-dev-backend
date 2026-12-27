@@ -18,6 +18,7 @@ import com.highjoondev.api.tag.dto.TagCreateRequest;
 import com.highjoondev.api.tag.dto.TagResponse;
 import com.highjoondev.api.tag.dto.TagUpdateRequest;
 import com.highjoondev.api.tag.service.TagService;
+import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -126,5 +127,73 @@ public class WriteApiBlockFilterTest {
                 .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
 
         verify(postService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("인코딩된 경로의 POST도 차단")
+    void encodedPost_shouldReturn403() throws Exception {
+        mockMvc.perform(post(URI.create("/%61pi/v1/posts"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+
+        verify(postService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("인코딩된 경로의 PUT도 차단")
+    void encodedPut_shouldReturn403() throws Exception {
+        mockMvc.perform(put(URI.create("/%61pi/v1/tags/00000000-0000-0000-0000-000000000000"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"react\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+
+        verify(tagService, never()).updateById(any(), any());
+    }
+
+    @Test
+    @DisplayName("인코딩된 경로의 DELETE도 차단")
+    void encodedDelete_shouldReturn403() throws Exception {
+        mockMvc.perform(delete(URI.create("/%61pi/v1/tags/00000000-0000-0000-0000-000000000000")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+
+        verify(tagService, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("경로 매개변수가 붙은 경로의 POST도 차단")
+    void pathParameterPost_shouldReturn403() throws Exception {
+        mockMvc.perform(post(URI.create("/api;x/v1/posts"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+
+        verify(postService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("경로 매개변수가 붙은 경로의 PUT도 차단")
+    void pathParameterPut_shouldReturn403() throws Exception {
+        mockMvc.perform(put(URI.create("/api;x/v1/tags/00000000-0000-0000-0000-000000000000"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"react\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+
+        verify(tagService, never()).updateById(any(), any());
+    }
+
+    @Test
+    @DisplayName("경로 매개변수가 붙은 경로의 DELETE도 차단")
+    void pathParameterDelete_shouldReturn403() throws Exception {
+        mockMvc.perform(delete(URI.create("/api;x/v1/tags/00000000-0000-0000-0000-000000000000")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+
+        verify(tagService, never()).deleteById(any());
     }
 }
