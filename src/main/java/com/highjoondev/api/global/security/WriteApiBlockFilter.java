@@ -31,7 +31,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @ConditionalOnProperty(name = "highjoon-dev.write-api.enabled", havingValue = "false", matchIfMissing = true)
 public class WriteApiBlockFilter extends OncePerRequestFilter {
     private static final Set<String> BLOCKED_METHODS = Set.of("POST", "PUT", "PATCH", "DELETE");
-    private static final String API_PREFIX = "/api/";
 
     /** 조회수 반영은 쓰기 메서드지만 누구나 부르는 경로라 예외. 인증이 붙으면 이 필터와 함께 사라짐 */
     private static final Pattern VIEW_PATH = Pattern.compile("^/api/v1/posts/[^/]+/views$");
@@ -41,11 +40,10 @@ public class WriteApiBlockFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        boolean isApiRequest = path.startsWith(API_PREFIX);
         boolean isWriteMethod = BLOCKED_METHODS.contains(request.getMethod());
         boolean isViewRequest = VIEW_PATH.matcher(path).matches();
 
-        return !isApiRequest || !isWriteMethod || isViewRequest;
+        return !isWriteMethod || isViewRequest;
     }
 
     @Override
