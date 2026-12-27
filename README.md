@@ -4,8 +4,7 @@
 
 - Java 21, Spring Boot 3.5, Spring Data JPA
 - MySQL 8.4, Flyway
-- Oracle Cloud A1, Docker Compose, nginx, GitHub Actions
-- Prometheus, Grafana, Loki
+- Google Cloud Run, Compute Engine, Cloud Storage, GitHub Actions
 
 ## 로컬 개발
 
@@ -34,20 +33,27 @@ spring:
 ## 배포
 
 ```
-main push → GitHub Actions(arm64 빌드) → GHCR → Oracle A1 blue/green 전환
+main push → GitHub Actions(amd64 빌드) → GHCR → Cloud Run 트래픽 없이 배포 → 확인 후 트래픽 전환
 ```
 
-- 앱 위치: Oracle A1 `/opt/highjoon-dev`, blue `8081`, green `8083`
-- blue/green은 nginx `/etc/nginx/conf.d/backend-upstream.conf`에서 관리
-- `deploy/nginx/`는 certbot이 관리하는 파일의 참고용 스냅샷. 배포 대상 아님
+- 서비스: Cloud Run us-west1 `highjoon-dev-backend`
+- 설정: `deploy/cloudrun/deploy.sh <이미지>`, `DB_HOST` 환경 변수 필요
+- 새 리비전 확인에 실패하면 트래픽을 전환하지 않음. 전환 후 확인에 실패하면 이전 리비전으로 복귀
+
+### 롤백
+
+직전 리비전에 `previous` 태그가 지정됨
+
+```bash
+gcloud run services update-traffic highjoon-dev-backend --project highjoon-dev --region us-west1 --to-tags previous=100
+```
 
 ## 운영
 
-A1 `/opt/highjoon-dev-infra`에서 `deploy/infra/`로 관리 (MySQL, Loki, Prometheus, node-exporter, Grafana)
+DB는 Compute Engine `highjoon-dev-backend`의 `/opt/highjoon-dev-infra`에서 `deploy/gce/`로 관리
 
-| 항목     | 내용                                                                                                           |
-| -------- | -------------------------------------------------------------------------------------------------------------- |
-| 대시보드 | [grafana.highjoon-dev.com](https://grafana.highjoon-dev.com). 설정 원본은 `deploy/infra/grafana/provisioning/` |
-| 알림     | ERROR 로그, blue green 모두 다운, 디스크 80% 초과 → Discord `#서버`                                            |
-| 로그     | 앱 → Fluent Bit → Loki. Grafana Explore에서 `{service="highjoon-dev-backend"} \| json \| traceId="..."`        |
-| 백업     | 매일 03:17 KST mysqldump → OCI Object Storage, 7일 보관. 복구 검증은 `deploy/infra/backup/restore-verify.sh`   |
+| 항목 | 내용 |
+| ---- | ---- |
+| DB   | MySQL 8.4, 설정 원본은 `deploy/gce/compose.yml` |
+| 로그 | Cloud Logging |
+| 백업 | 매일 03:17 KST mysqldump → Cloud Storage, 7일 보관. 설정 원본은 `deploy/gce/backup/` |
