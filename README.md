@@ -40,6 +40,16 @@ main push → GitHub Actions(amd64 빌드) → GHCR → Cloud Run 트래픽 없�
 - 설정: `deploy/cloudrun/deploy.sh <이미지>`, `DB_HOST` 환경 변수 필요
 - 새 리비전 확인에 실패하면 트래픽을 전환하지 않음. 전환 후 확인에 실패하면 이전 리비전으로 복귀
 
+### 인스턴스 유지
+
+Cloud Scheduler 작업 `highjoon-dev-api-keep-warm`이 10분마다 `/api/v1/categories`를 호출해 인스턴스를 실행 상태로 유지함. 첫 응답 시간이 기준 3초를 초과하기 때문임
+
+```bash
+gcloud scheduler jobs create http highjoon-dev-api-keep-warm --project highjoon-dev --location us-west1 \
+  --schedule '*/10 * * * *' --http-method GET \
+  --uri "$(gcloud run services describe highjoon-dev-backend --project highjoon-dev --region us-west1 --format='value(status.url)')/api/v1/categories"
+```
+
 ### 롤백
 
 리비전 이름을 조회해 지정. `candidate`, `previous` 태그는 배포 중에만 존재함
