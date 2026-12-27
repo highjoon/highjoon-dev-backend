@@ -1,4 +1,3 @@
-# 자바 21 JRE 알파인 이미지
 FROM eclipse-temurin:21-jre-alpine AS extract
 WORKDIR /build
 COPY build/libs/*.jar app.jar
