@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -29,6 +30,16 @@ public class GlobalExceptionHandlerTest {
     void unhandledException_shouldReturn500() throws Exception {
         UUID id = UUID.randomUUID();
         when(categoryService.findById(id)).thenThrow(new IllegalStateException("의도한 예외"));
+
+        mockMvc.perform(get("/api/v1/categories/{id}", id))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"));
+    }
+
+    @Test
+    void frameworkServerError_shouldReturnInternalErrorCode() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(categoryService.findById(id)).thenThrow(new HttpMessageNotWritableException("의도한 예외"));
 
         mockMvc.perform(get("/api/v1/categories/{id}", id))
                 .andExpect(status().isInternalServerError())

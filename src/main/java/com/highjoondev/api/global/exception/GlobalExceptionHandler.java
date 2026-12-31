@@ -41,10 +41,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception exception, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
+        if (statusCode.is5xxServerError()) {
+            log.error("처리하지 못한 예외", exception);
+        }
+
         ResponseEntity<Object> response = super.handleExceptionInternal(exception, body, headers, statusCode, request);
 
         if (response != null && response.getBody() instanceof ProblemDetail problem) {
-            problem.setProperty("code", HttpStatus.valueOf(statusCode.value()).name());
+            String code = statusCode.value() == HttpStatus.INTERNAL_SERVER_ERROR.value()
+                    ? CommonErrorCode.INTERNAL_ERROR.code()
+                    : HttpStatus.valueOf(statusCode.value()).name();
+            problem.setProperty("code", code);
         }
 
         return response;
