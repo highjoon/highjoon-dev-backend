@@ -32,24 +32,21 @@ public class GlobalExceptionHandlerTest {
 
         mockMvc.perform(get("/api/v1/categories/{id}", id))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("INTERNAL_ERROR"));
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"));
     }
 
     @Test
     void unknownPath_shouldReturn404() throws Exception {
         mockMvc.perform(get("/wp-admin"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("RESOURCE_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
     @Test
     void unsupportedMethod_shouldReturn405() throws Exception {
         mockMvc.perform(post("/api/v1/categories/${id}", UUID.randomUUID()))
                 .andExpect(status().isMethodNotAllowed())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
     }
 
     @Test
@@ -58,7 +55,6 @@ public class GlobalExceptionHandlerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("MALFORMED_REQUEST"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 }

@@ -225,8 +225,7 @@ public class PostControllerTest {
 
         mockMvc.perform(get("/api/v1/posts").param("category", "unknown"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
     }
 
     @Test
@@ -251,8 +250,7 @@ public class PostControllerTest {
 
         mockMvc.perform(get("/api/v1/posts/featured"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_FEATURED_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("POST_FEATURED_NOT_FOUND"));
     }
 
     @Test
@@ -307,8 +305,7 @@ public class PostControllerTest {
 
         mockMvc.perform(get("/api/v1/posts/{slug}", "unknown"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("POST_NOT_FOUND"));
     }
 
     @Test
@@ -338,8 +335,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -352,8 +348,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_DUPLICATED_SLUG"));
+                .andExpect(jsonPath("$.code").value("POST_DUPLICATED_SLUG"));
     }
 
     @Test
@@ -366,8 +361,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_DUPLICATED_FEATURED"));
+                .andExpect(jsonPath("$.code").value("POST_DUPLICATED_FEATURED"));
     }
 
     @Test
@@ -391,8 +385,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_REFERENCE_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_REFERENCE_NOT_FOUND"));
     }
 
     @Test
@@ -416,8 +409,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("TAG_REFERENCE_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("TAG_REFERENCE_NOT_FOUND"));
     }
 
     @Test
@@ -447,8 +439,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
 
         verify(postService, never()).updateById(any(), any());
     }
@@ -461,8 +452,7 @@ public class PostControllerTest {
         mockMvc.perform(put("/api/v1/posts/{id}", "not-a-uuid")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false));
+                .andExpect(status().isBadRequest());
 
         verify(postService, never()).updateById(any(), any());
     }
@@ -478,8 +468,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("POST_NOT_FOUND"));
     }
 
     @Test
@@ -504,8 +493,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_REFERENCE_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_REFERENCE_NOT_FOUND"));
     }
 
     @Test
@@ -519,8 +507,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_DUPLICATED_SLUG"));
+                .andExpect(jsonPath("$.code").value("POST_DUPLICATED_SLUG"));
     }
 
     @Test
@@ -544,8 +531,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_DUPLICATED_FEATURED"));
+                .andExpect(jsonPath("$.code").value("POST_DUPLICATED_FEATURED"));
     }
 
     @Test
@@ -569,8 +555,7 @@ public class PostControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_FEATURED_CANNOT_BE_HIDDEN"));
+                .andExpect(jsonPath("$.code").value("POST_FEATURED_CANNOT_BE_HIDDEN"));
     }
 
     @Test
@@ -595,16 +580,13 @@ public class PostControllerTest {
 
         mockMvc.perform(delete("/api/v1/posts/{id}", id))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("POST_NOT_FOUND"));
     }
 
     @Test
     @DisplayName("UUID 형식이 아닌 id로 제거 시 400")
     void delete_withMalformedId_shouldReturn400() throws Exception {
-        mockMvc.perform(delete("/api/v1/posts/{id}", "not-a-uuid"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false));
+        mockMvc.perform(delete("/api/v1/posts/{id}", "not-a-uuid")).andExpect(status().isBadRequest());
 
         verify(postService, never()).deleteById(any());
     }
@@ -629,8 +611,7 @@ public class PostControllerTest {
 
         mockMvc.perform(post("/api/v1/posts/{slug}/views", "absent"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("POST_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("POST_NOT_FOUND"));
     }
 
     @Test

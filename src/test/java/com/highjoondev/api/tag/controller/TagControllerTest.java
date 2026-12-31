@@ -62,8 +62,7 @@ public class TagControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -75,8 +74,7 @@ public class TagControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("TAG_DUPLICATED_NAME"));
+                .andExpect(jsonPath("$.code").value("TAG_DUPLICATED_NAME"));
     }
 
     @Test
@@ -98,16 +96,14 @@ public class TagControllerTest {
 
         mockMvc.perform(get("/api/v1/tags/{id}", id))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("TAG_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("TAG_NOT_FOUND"));
     }
 
     @Test
     void findById_withInvalidUuid_shouldReturn400() throws Exception {
         mockMvc.perform(get("/api/v1/tags/{id}", "not-a-uuid"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("INVALID_PARAMETER"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -155,8 +151,7 @@ public class TagControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("TAG_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("TAG_NOT_FOUND"));
     }
 
     @Test
@@ -168,8 +163,7 @@ public class TagControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -182,8 +176,7 @@ public class TagControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("TAG_DUPLICATED_NAME"));
+                .andExpect(jsonPath("$.code").value("TAG_DUPLICATED_NAME"));
     }
 
     @Test
@@ -202,7 +195,6 @@ public class TagControllerTest {
 
         mockMvc.perform(delete("/api/v1/tags/{id}", id))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("TAG_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("TAG_NOT_FOUND"));
     }
 }

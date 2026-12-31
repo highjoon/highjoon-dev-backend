@@ -1,80 +1,59 @@
 package com.highjoondev.api.global.exception;
 
-import com.highjoondev.api.global.response.ApiResult;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @Slf4j
 @RestControllerAdvice
-public class GlobalExceptionHandler {
-    // 도메인 예외는 전부 BusinessException을 상속하고, 상태 코드는 ErrorCode가 들고 있음
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ApiResult<Void>> handleBusinessException(BusinessException exception) {
-        ErrorCode errorCode = exception.getErrorCode();
-        return ResponseEntity.status(errorCode.status())
-                .body(ApiResult.error(errorCode.code(), exception.getMessage()));
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiResult<Void>> handleMethodArgumentNotValidException(
-            MethodArgumentNotValidException exception) {
-        List<String> details = exception.getBindingResult().getFieldErrors().stream()
-                .map(e -> e.getField() + ": " + e.getDefaultMessage())
-                .toList();
-
-        return ResponseEntity.status(CommonErrorCode.VALIDATION_FAILED.status())
-                .body(ApiResult.error(
-                        CommonErrorCode.VALIDATION_FAILED.code(),
-                        CommonErrorCode.VALIDATION_FAILED.message(),
-                        details));
-    }
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ApiResult<Void>> handleMethodArgumentTypeMismatchException(
-            MethodArgumentTypeMismatchException exception) {
-        return ResponseEntity.status(CommonErrorCode.INVALID_PARAMETER.status())
-                .body(ApiResult.error(
-                        CommonErrorCode.INVALID_PARAMETER.code(),
-                        CommonErrorCode.INVALID_PARAMETER.message(exception.getName())));
+    public ProblemDetail handleBusinessException(BusinessException exception) {
+        return problem(exception.getErrorCode(), exception.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResult<Void>> handleException(Exception exception, HttpServletRequest request) {
+    public ProblemDetail handleUnexpectedException(Exception exception, HttpServletRequest request) {
         log.error("처리하지 못한 예외: {} {}", request.getMethod(), request.getRequestURI(), exception);
 
-        return ResponseEntity.status(CommonErrorCode.INTERNAL_ERROR.status())
-                .body(ApiResult.error(CommonErrorCode.INTERNAL_ERROR.code(), CommonErrorCode.INTERNAL_ERROR.message()));
+        return problem(CommonErrorCode.INTERNAL_ERROR, CommonErrorCode.INTERNAL_ERROR.message());
     }
 
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ApiResult<Void>> handleNoResourceFoundException(NoResourceFoundException exception) {
-        return ResponseEntity.status(CommonErrorCode.RESOURCE_NOT_FOUND.status())
-                .body(ApiResult.error(
-                        CommonErrorCode.RESOURCE_NOT_FOUND.code(), CommonErrorCode.RESOURCE_NOT_FOUND.message()));
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        List<String> details = exception.getBindingResult().getFieldErrors().stream()
+                .map(e -> e.getField() + ": " + e.getDefaultMessage())
+                .toList();
+        ProblemDetail body = exception.getBody();
+        body.setProperty("details", details);
+
+        return handleExceptionInternal(exception, body, headers, status, request);
     }
 
-    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ApiResult<Void>> handleHttpRequestMethodNotSupportedException(
-            HttpRequestMethodNotSupportedException exception) {
-        return ResponseEntity.status(CommonErrorCode.METHOD_NOT_ALLOWED.status())
-                .body(ApiResult.error(
-                        CommonErrorCode.METHOD_NOT_ALLOWED.code(), CommonErrorCode.METHOD_NOT_ALLOWED.message()));
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(
+            Exception exception, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
+        ResponseEntity<Object> response = super.handleExceptionInternal(exception, body, headers, statusCode, request);
+
+        if (response != null && response.getBody() instanceof ProblemDetail problem) {
+            problem.setProperty("code", HttpStatus.valueOf(statusCode.value()).name());
+        }
+
+        return response;
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiResult<Void>> handleHttpMessageNotReadableException(
-            HttpMessageNotReadableException exception) {
-        return ResponseEntity.status(CommonErrorCode.MALFORMED_REQUEST.status())
-                .body(ApiResult.error(
-                        CommonErrorCode.MALFORMED_REQUEST.code(), CommonErrorCode.MALFORMED_REQUEST.message()));
+    private ProblemDetail problem(ErrorCode errorCode, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(errorCode.status(), detail);
+        problem.setProperty("code", errorCode.code());
+
+        return problem;
     }
 }

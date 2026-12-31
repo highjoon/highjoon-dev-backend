@@ -66,8 +66,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -80,8 +79,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_PARENT_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_PARENT_NOT_FOUND"));
     }
 
     @Test
@@ -93,8 +91,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_DUPLICATED_SLUG"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_DUPLICATED_SLUG"));
     }
 
     @Test
@@ -104,8 +101,7 @@ public class CategoryControllerTest {
 
         mockMvc.perform(get("/api/v1/categories/{id}", id))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
     }
 
     @Test
@@ -125,8 +121,7 @@ public class CategoryControllerTest {
     void findById_withInvalidUuid_shouldReturn400() throws Exception {
         mockMvc.perform(get("/api/v1/categories/{id}", "not-a-uuid"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("INVALID_PARAMETER"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -177,8 +172,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
     }
 
     @Test
@@ -192,8 +186,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_PARENT_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_PARENT_NOT_FOUND"));
     }
 
     @Test
@@ -206,8 +199,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_INVALID_PARENT"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_INVALID_PARENT"));
     }
 
     @Test
@@ -219,8 +211,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"));
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 
     @Test
@@ -233,8 +224,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_DUPLICATED_SLUG"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_DUPLICATED_SLUG"));
     }
 
     @Test
@@ -253,8 +243,7 @@ public class CategoryControllerTest {
 
         mockMvc.perform(delete("/api/v1/categories/{id}", id))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("CATEGORY_NOT_FOUND"));
+                .andExpect(jsonPath("$.code").value("CATEGORY_NOT_FOUND"));
     }
 
     @Test

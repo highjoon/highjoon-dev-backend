@@ -56,8 +56,7 @@ public class WriteApiBlockFilterTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(tagService, never()).create(any());
     }
@@ -72,8 +71,7 @@ public class WriteApiBlockFilterTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(tagService, never()).updateById(any(), any());
     }
@@ -85,8 +83,7 @@ public class WriteApiBlockFilterTest {
 
         mockMvc.perform(delete("/api/v1/tags/{id}", id))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(tagService, never()).deleteById(any());
     }
@@ -124,7 +121,7 @@ public class WriteApiBlockFilterTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(postService, never()).create(any());
     }
@@ -136,7 +133,7 @@ public class WriteApiBlockFilterTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(postService, never()).create(any());
     }
@@ -148,7 +145,7 @@ public class WriteApiBlockFilterTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"react\"}"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(tagService, never()).updateById(any(), any());
     }
@@ -158,7 +155,7 @@ public class WriteApiBlockFilterTest {
     void encodedDelete_shouldReturn403() throws Exception {
         mockMvc.perform(delete(URI.create("/%61pi/v1/tags/00000000-0000-0000-0000-000000000000")))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(tagService, never()).deleteById(any());
     }
@@ -170,7 +167,7 @@ public class WriteApiBlockFilterTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(postService, never()).create(any());
     }
@@ -182,7 +179,7 @@ public class WriteApiBlockFilterTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"react\"}"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(tagService, never()).updateById(any(), any());
     }
@@ -192,7 +189,7 @@ public class WriteApiBlockFilterTest {
     void pathParameterDelete_shouldReturn403() throws Exception {
         mockMvc.perform(delete(URI.create("/api;x/v1/tags/00000000-0000-0000-0000-000000000000")))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error.code").value("WRITE_NOT_ALLOWED"));
+                .andExpect(jsonPath("$.code").value("WRITE_NOT_ALLOWED"));
 
         verify(tagService, never()).deleteById(any());
     }
