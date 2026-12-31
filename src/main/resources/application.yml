@@ -34,13 +34,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,prometheus
-  metrics:
-    tags:
-      application: ${spring.application.name}
-    distribution:
-      percentiles-histogram:
-        http.server.requests: true
+        include: health
   health:
     db:
       enabled: false
