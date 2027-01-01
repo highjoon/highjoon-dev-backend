@@ -4,6 +4,7 @@ import com.highjoondev.api.global.response.ApiResult;
 import com.highjoondev.api.post.dto.PostCreateRequest;
 import com.highjoondev.api.post.dto.PostDetailResponse;
 import com.highjoondev.api.post.dto.PostResponse;
+import com.highjoondev.api.post.dto.PostSearchResponse;
 import com.highjoondev.api.post.dto.PostUpdateRequest;
 import com.highjoondev.api.post.dto.PostViewResponse;
 import com.highjoondev.api.post.service.PostService;
@@ -17,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -173,5 +175,19 @@ public class PostController {
     public ResponseEntity<ApiResult<PostViewResponse>> increaseViewCount(
             @Parameter(description = "게시물 slug", required = true) @PathVariable String slug) {
         return ResponseEntity.ok(ApiResult.ok(postViewService.increaseViewCount(slug)));
+    }
+
+    @Operation(
+            summary = "게시물 검색",
+            description = "숨김이 아닌 게시물의 제목, 설명, 태그에서 검색어를 대소문자 구분 없이 부분 일치로 찾아 최신순으로 최대 30개를 조회합니다. "
+                    + "본문은 검색하지 않고 검색어의 앞뒤 공백은 제거합니다. 공백만 넘기면 조건 없이 최신 게시물을 조회합니다.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "400", description = "검색어 파라미터 누락")
+    })
+    @GetMapping("/search")
+    public ResponseEntity<ApiResult<List<PostSearchResponse>>> search(
+            @Parameter(description = "검색어", required = true) @RequestParam String query) {
+        return ResponseEntity.ok(ApiResult.ok(postService.search(query)));
     }
 }

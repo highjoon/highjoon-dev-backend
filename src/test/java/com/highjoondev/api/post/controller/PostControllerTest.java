@@ -21,6 +21,8 @@ import com.highjoondev.api.post.dto.CategoryRef;
 import com.highjoondev.api.post.dto.PostCreateRequest;
 import com.highjoondev.api.post.dto.PostDetailResponse;
 import com.highjoondev.api.post.dto.PostResponse;
+import com.highjoondev.api.post.dto.PostSearchCategory;
+import com.highjoondev.api.post.dto.PostSearchResponse;
 import com.highjoondev.api.post.dto.PostSummary;
 import com.highjoondev.api.post.dto.PostUpdateRequest;
 import com.highjoondev.api.post.dto.PostViewResponse;
@@ -624,5 +626,30 @@ public class PostControllerTest {
         var captor = ArgumentCaptor.forClass(String.class);
         verify(postViewService).increaseViewCount(captor.capture());
         assertThat(captor.getValue()).isEqualTo("한글-슬러그");
+    }
+
+    @Test
+    @DisplayName("게시물 검색 결과 반환, /search 경로가 slug 경로로 잡히지 않음")
+    void search_shouldReturn200() throws Exception {
+        when(postService.search("react"))
+                .thenReturn(List.of(new PostSearchResponse("hello", "제목", new PostSearchCategory("react", "React"))));
+
+        mockMvc.perform(get("/api/v1/posts/search").param("query", "react"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data[0].slug").value("hello"))
+                .andExpect(jsonPath("$.data[0].title").value("제목"))
+                .andExpect(jsonPath("$.data[0].category.slug").value("react"))
+                .andExpect(jsonPath("$.data[0].category.title").value("React"));
+
+        verify(postService, never()).findBySlug(any());
+    }
+
+    @Test
+    @DisplayName("검색어 파라미터가 없으면 400")
+    void search_withoutQuery_shouldReturn400() throws Exception {
+        mockMvc.perform(get("/api/v1/posts/search")).andExpect(status().isBadRequest());
+
+        verify(postService, never()).search(any());
     }
 }

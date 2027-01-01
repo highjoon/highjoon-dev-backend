@@ -7,6 +7,7 @@ import com.highjoondev.api.category.repository.CategoryRepository;
 import com.highjoondev.api.post.dto.PostCreateRequest;
 import com.highjoondev.api.post.dto.PostDetailResponse;
 import com.highjoondev.api.post.dto.PostResponse;
+import com.highjoondev.api.post.dto.PostSearchResponse;
 import com.highjoondev.api.post.dto.PostSummary;
 import com.highjoondev.api.post.dto.PostUpdateRequest;
 import com.highjoondev.api.post.entity.Post;
@@ -203,5 +204,13 @@ public class PostService {
         }
 
         return foundTags;
+    }
+
+    public List<PostSearchResponse> search(String query) {
+        String keyword = query.strip();
+
+        return postRepository.search(keyword).stream()
+                .map(PostSearchResponse::from)
+                .toList();
     }
 }

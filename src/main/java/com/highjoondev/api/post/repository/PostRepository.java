@@ -129,4 +129,18 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
         ORDER BY p.publishedAt DESC, p.id DESC
         """)
     List<PostMenuRow> findMenuRows();
+
+    @EntityGraph(attributePaths = "category")
+    @Query("""
+        SELECT p FROM Post p
+        WHERE p.isHidden = false
+          AND (locate(lower(:query), lower(p.title)) > 0
+               OR locate(lower(:query), lower(p.description)) > 0
+               OR EXISTS (SELECT 1 FROM PostTag pt
+                          WHERE pt.post = p
+                            AND locate(lower(:query), lower(pt.tag.name)) > 0))
+        ORDER BY p.publishedAt DESC, p.id DESC
+        LIMIT 30
+        """)
+    List<Post> search(@Param("query") String query);
 }

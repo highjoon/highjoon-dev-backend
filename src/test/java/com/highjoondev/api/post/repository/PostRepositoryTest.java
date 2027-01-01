@@ -564,4 +564,49 @@ public class PostRepositoryTest {
         assertThat(rows).extracting(PostMenuRow::getSlug).containsExactly("menu-new", "menu-old");
         assertThat(rows).allMatch(row -> row.getCategoryId().equals(category.getId()));
     }
+
+    @Test
+    @DisplayName("검색 시 제목, 설명, 태그를 대소문자 구분 없이 부분 일치, 글은 한 번씩 최신순")
+    void search_shouldMatchTitleDescriptionAndTagIgnoringCase() {
+        save(post("by-title", DAY_1).title("About KOTLIN"));
+        save(post("by-description", DAY_2).description("kotlin 설명"));
+        save(post("by-tags", DAY_3), tag("Kotlin-one"), tag("kotlin-two"));
+        save(post("unmatched", DAY_3));
+
+        assertThat(postRepository.search("Kotlin"))
+                .extracting(Post::getSlug)
+                .containsExactly("by-tags", "by-description", "by-title");
+    }
+
+    @Test
+    @DisplayName("검색 시 숨김 글 제외")
+    void search_shouldExcludeHiddenPosts() {
+        save(post("visible", DAY_1).title("검색 대상"));
+        save(post("hidden", DAY_2).title("검색 대상").isHidden(true));
+
+        assertThat(postRepository.search("검색")).extracting(Post::getSlug).containsExactly("visible");
+    }
+
+    @Test
+    @DisplayName("검색 결과는 최신순 최대 30개")
+    void search_shouldReturnLatestThirtyPosts() {
+        for (int i = 0; i < 31; i++) {
+            save(post("post-" + i, DAY_1.plusSeconds(i)).title("검색 대상"));
+        }
+
+        assertThat(postRepository.search("검색"))
+                .hasSize(30)
+                .extracting(Post::getSlug)
+                .startsWith("post-30")
+                .doesNotContain("post-0");
+    }
+
+    @Test
+    @DisplayName("빈 검색어는 숨김이 아닌 글 전체를 최신순으로 조회")
+    void search_withEmptyQuery_shouldReturnVisiblePosts() {
+        save(post("old", DAY_1));
+        save(post("new", DAY_2));
+
+        assertThat(postRepository.search("")).extracting(Post::getSlug).containsExactly("new", "old");
+    }
 }

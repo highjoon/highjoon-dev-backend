@@ -13,6 +13,8 @@ import com.highjoondev.api.category.repository.CategoryRepository;
 import com.highjoondev.api.post.dto.PostCreateRequest;
 import com.highjoondev.api.post.dto.PostDetailResponse;
 import com.highjoondev.api.post.dto.PostResponse;
+import com.highjoondev.api.post.dto.PostSearchCategory;
+import com.highjoondev.api.post.dto.PostSearchResponse;
 import com.highjoondev.api.post.dto.PostSummary;
 import com.highjoondev.api.post.dto.PostUpdateRequest;
 import com.highjoondev.api.post.entity.Post;
@@ -1041,5 +1043,26 @@ public class PostServiceTest {
         // Then
         assertThat(response.getContent()).isEmpty();
         assertThat(response.getTotalElements()).isZero();
+    }
+
+    @Test
+    @DisplayName("검색어 앞뒤 공백을 제거하고 slug, 제목, 카테고리 반환")
+    void search_shouldStripQueryAndReturnSummaries() {
+        Category category = categoryWithId("backend", null);
+        Post categorized = Post.builder()
+                .slug("categorized")
+                .title("분류 글")
+                .category(category)
+                .build();
+        Post uncategorized = Post.builder().slug("uncategorized").title("미분류 글").build();
+        when(postRepository.search("kotlin")).thenReturn(List.of(categorized, uncategorized));
+
+        List<PostSearchResponse> response = postService.search("  kotlin  ");
+
+        assertThat(response)
+                .containsExactly(
+                        new PostSearchResponse(
+                                "categorized", "분류 글", new PostSearchCategory("backend", category.getTitle())),
+                        new PostSearchResponse("uncategorized", "미분류 글", null));
     }
 }
